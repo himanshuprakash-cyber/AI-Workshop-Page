@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { HiOutlineCheckCircle } from 'react-icons/hi2'
 
 interface FormData {
   name: string
@@ -13,6 +14,13 @@ interface FormErrors {
 }
 
 type SubmitStatus = 'idle' | 'loading' | 'success' | 'error'
+
+const benefits = [
+  'Small batch sizes for personalized attention',
+  'Certificate of completion included',
+  'Doubt-clearing sessions after each class',
+  'Recordings available for missed sessions',
+]
 
 export default function RegistrationForm() {
   const [formData, setFormData] = useState<FormData>({ name: '', email: '', phone: '' })
@@ -45,7 +53,6 @@ export default function RegistrationForm() {
 
   const handleChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
-    // clear error for this field when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: undefined }))
     }
@@ -53,7 +60,6 @@ export default function RegistrationForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-
     if (!validate()) return
 
     setStatus('loading')
@@ -83,70 +89,80 @@ export default function RegistrationForm() {
   }
 
   return (
-    <section id="register" className="py-20 bg-surface">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* left side text */}
+    <section id="register" className="py-24 bg-gray-50 dark:bg-slate-950">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+
+        {/* section heading */}
+        <div className="text-center mb-16">
+          <p className="text-primary dark:text-primary-light font-semibold text-sm tracking-widest uppercase mb-3">
+            Join the Workshop
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Poppins' }}>
+            Register Your Child Today
+          </h2>
+          <div className="w-12 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-5" />
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-14 items-start">
+
+          {/* left - benefits */}
           <div>
-            <p className="text-primary font-semibold text-sm tracking-wide uppercase mb-2">
-              Join the Workshop
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Poppins' }}>
-              Register Your Child Today
-            </h2>
-            <p className="text-muted leading-relaxed mb-6">
-              Fill in the form and our team will get back to you within 24 hours
+            <p className="text-gray-600 dark:text-slate-400 leading-relaxed mb-8">
+              Fill in the form and our team will reach out within 24 hours
               with batch details and payment instructions. Early registrations
               get priority for batch selection.
             </p>
 
             <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
-                  ✓
+              {benefits.map((text, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
+                    <HiOutlineCheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  </div>
+                  <p className="text-sm text-gray-700 dark:text-slate-300">{text}</p>
                 </div>
-                <p className="text-sm text-gray-700">Small batch sizes for personalized attention</p>
-              </div>
+              ))}
+            </div>
+
+            {/* trust signal */}
+            <div className="mt-10 p-5 rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
-                  ✓
+                <div className="text-3xl">👨‍👩‍👧‍👦</div>
+                <div>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white">500+ parents trust us</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-500">Rated 4.8/5 by parents across India</p>
                 </div>
-                <p className="text-sm text-gray-700">Certificate of completion included</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
-                  ✓
-                </div>
-                <p className="text-sm text-gray-700">Doubt-clearing sessions after each class</p>
               </div>
             </div>
           </div>
 
-          {/* form card */}
-          <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-8">
+          {/* right - form card */}
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-gray-200/40 dark:shadow-black/20 border border-gray-100 dark:border-slate-700 p-8">
             {status === 'success' ? (
-              <div className="text-center py-8">
-                <div className="text-5xl mb-4">🎉</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2" style={{ fontFamily: 'Poppins' }}>
+              <div className="text-center py-10">
+                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-500/15 flex items-center justify-center mx-auto mb-5">
+                  <HiOutlineCheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2" style={{ fontFamily: 'Poppins' }}>
                   You're All Set!
                 </h3>
-                <p className="text-muted text-sm mb-6">{serverMsg}</p>
+                <p className="text-sm text-gray-600 dark:text-slate-400 mb-6">{serverMsg}</p>
                 <button
                   onClick={() => setStatus('idle')}
-                  className="text-primary font-medium text-sm hover:underline"
+                  className="text-primary dark:text-primary-light font-medium text-sm hover:underline"
                 >
                   Register another child →
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate>
-                <h3 className="text-lg font-semibold text-gray-900 mb-6" style={{ fontFamily: 'Poppins' }}>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-7" style={{ fontFamily: 'Poppins' }}>
                   Enquiry Form
                 </h3>
 
-                {/* name field */}
-                <div className="form-group mb-5">
-                  <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 mb-1.5">
+                {/* name */}
+                <div className="mb-5">
+                  <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
                     Full Name
                   </label>
                   <input
@@ -155,16 +171,16 @@ export default function RegistrationForm() {
                     placeholder="e.g. Aarav Sharma"
                     value={formData.name}
                     onChange={(e) => handleChange('name', e.target.value)}
-                    className={`w-full px-4 py-3 rounded-xl border ${
-                      errors.name ? 'border-red-400' : 'border-gray-200'
-                    } bg-gray-50 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200`}
+                    className={`form-input w-full px-4 py-3 rounded-xl border ${
+                      errors.name ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-slate-600'
+                    } bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500`}
                   />
-                  {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+                  {errors.name && <p className="text-xs text-red-500 mt-1.5">{errors.name}</p>}
                 </div>
 
-                {/* email field */}
-                <div className="form-group mb-5">
-                  <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1.5">
+                {/* email */}
+                <div className="mb-5">
+                  <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
                     Email Address
                   </label>
                   <input
@@ -173,16 +189,16 @@ export default function RegistrationForm() {
                     placeholder="parent@example.com"
                     value={formData.email}
                     onChange={(e) => handleChange('email', e.target.value)}
-                    className={`w-full px-4 py-3 rounded-xl border ${
-                      errors.email ? 'border-red-400' : 'border-gray-200'
-                    } bg-gray-50 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200`}
+                    className={`form-input w-full px-4 py-3 rounded-xl border ${
+                      errors.email ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-slate-600'
+                    } bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500`}
                   />
-                  {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+                  {errors.email && <p className="text-xs text-red-500 mt-1.5">{errors.email}</p>}
                 </div>
 
-                {/* phone field */}
-                <div className="form-group mb-6">
-                  <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 mb-1.5">
+                {/* phone */}
+                <div className="mb-7">
+                  <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
                     Phone Number
                   </label>
                   <input
@@ -191,16 +207,16 @@ export default function RegistrationForm() {
                     placeholder="9876543210"
                     value={formData.phone}
                     onChange={(e) => handleChange('phone', e.target.value)}
-                    className={`w-full px-4 py-3 rounded-xl border ${
-                      errors.phone ? 'border-red-400' : 'border-gray-200'
-                    } bg-gray-50 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200`}
+                    className={`form-input w-full px-4 py-3 rounded-xl border ${
+                      errors.phone ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-slate-600'
+                    } bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500`}
                   />
-                  {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+                  {errors.phone && <p className="text-xs text-red-500 mt-1.5">{errors.phone}</p>}
                 </div>
 
-                {/* error from server */}
+                {/* server error */}
                 {status === 'error' && (
-                  <div className="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-xl mb-4">
+                  <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl mb-5 border border-red-200 dark:border-red-500/20">
                     {serverMsg}
                   </div>
                 )}
@@ -224,12 +240,13 @@ export default function RegistrationForm() {
                   )}
                 </button>
 
-                <p className="text-xs text-center text-muted mt-4">
+                <p className="text-xs text-center text-gray-500 dark:text-slate-500 mt-4">
                   By submitting, you agree to be contacted regarding the workshop.
                 </p>
               </form>
             )}
           </div>
+
         </div>
       </div>
     </section>

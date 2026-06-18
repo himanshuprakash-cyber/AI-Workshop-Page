@@ -8,7 +8,7 @@ const faqs = [
   },
   {
     q: 'What tools or software will my child need?',
-    a: 'All you need is a laptop or desktop with a stable internet connection. We use browser-based coding tools and free simulators, so there\'s nothing to install beforehand. We\'ll share setup instructions before the first class.',
+    a: "All you need is a laptop or desktop with a stable internet connection. We use browser-based coding tools and free simulators, so there's nothing to install beforehand. We'll share setup instructions before the first class.",
   },
   {
     q: 'How are the online classes conducted?',
@@ -32,47 +32,62 @@ export default function FAQ() {
   }
 
   return (
-    <section id="faq" className="py-20 bg-white">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* section header */}
-        <div className="text-center mb-14">
-          <p className="text-primary font-semibold text-sm tracking-wide uppercase mb-2">
+    <section id="faq" className="py-24 bg-white dark:bg-slate-900">
+      <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
+
+        {/* heading */}
+        <div className="text-center mb-16">
+          <p className="text-primary dark:text-primary-light font-semibold text-sm tracking-widest uppercase mb-3">
             Got Questions?
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900" style={{ fontFamily: 'Poppins' }}>
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Poppins' }}>
             Frequently Asked Questions
           </h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-4" />
+          <div className="w-12 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-5" />
         </div>
 
         {/* accordion */}
         <div className="space-y-3">
-          {faqs.map((faq, idx) => (
-            <div
-              key={idx}
-              className="border border-gray-100 rounded-xl overflow-hidden hover:border-primary/20 transition-colors duration-200"
-            >
-              <button
-                onClick={() => toggle(idx)}
-                className="w-full flex items-center justify-between px-6 py-4 text-left bg-white hover:bg-gray-50 transition-colors duration-200"
-              >
-                <span className="font-medium text-gray-900 pr-4">{faq.q}</span>
-                <HiOutlineChevronDown
-                  className={`w-5 h-5 text-muted shrink-0 transition-transform duration-300 ${
-                    openIdx === idx ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+          {faqs.map((faq, idx) => {
+            const isOpen = openIdx === idx
+            return (
               <div
-                className={`faq-content ${openIdx === idx ? 'open' : ''}`}
+                key={idx}
+                className={`rounded-2xl border transition-colors duration-200 ${
+                  isOpen
+                    ? 'border-primary/20 dark:border-primary/30 bg-primary/[0.02] dark:bg-primary/5'
+                    : 'border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800'
+                }`}
               >
-                <div className="px-6 pb-4 pt-1">
-                  <p className="text-sm text-muted leading-relaxed">{faq.a}</p>
+                <button
+                  onClick={() => toggle(idx)}
+                  className="w-full flex items-center justify-between px-6 py-5 text-left gap-4"
+                >
+                  <span className="font-medium text-gray-900 dark:text-white text-[15px] leading-snug">
+                    {faq.q}
+                  </span>
+                  <HiOutlineChevronDown
+                    className={`w-5 h-5 text-gray-400 dark:text-slate-500 shrink-0 transition-transform duration-300 ${
+                      isOpen ? 'rotate-180 text-primary dark:text-primary-light' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* grid-based accordion for smooth height animation */}
+                <div className={`faq-answer ${isOpen ? 'open' : ''}`}>
+                  <div>
+                    <div className="px-6 pb-5">
+                      <p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">
+                        {faq.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
+
       </div>
     </section>
   )

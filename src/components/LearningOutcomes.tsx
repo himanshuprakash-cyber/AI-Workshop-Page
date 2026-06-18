@@ -7,7 +7,7 @@ const outcomes = [
   },
   {
     title: 'Hands-on Robot Building',
-    desc: 'Using virtual simulators, students will design and program simple robots that can follow instructions and respond to their environment.',
+    desc: 'Using virtual simulators, students will design and program simple robots that follow instructions and respond to their environment.',
   },
   {
     title: 'Block-Based & Python Coding',
@@ -15,11 +15,11 @@ const outcomes = [
   },
   {
     title: 'Problem Solving & Logical Thinking',
-    desc: 'Through challenges and mini-projects, kids will develop computational thinking skills they can use across subjects.',
+    desc: 'Through challenges and mini-projects, kids develop computational thinking skills they can apply across all subjects.',
   },
   {
     title: 'Build a Final Capstone Project',
-    desc: 'Each participant will create their own AI-powered project by the end of the workshop — something they can showcase proudly.',
+    desc: 'Each participant creates their own AI-powered project by the end of the workshop — something they can showcase proudly.',
   },
   {
     title: 'Teamwork & Presentation Skills',
@@ -29,40 +29,44 @@ const outcomes = [
 
 export default function LearningOutcomes() {
   return (
-    <section id="outcomes" className="py-20 bg-surface">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* section header */}
-        <div className="text-center mb-14">
-          <p className="text-primary font-semibold text-sm tracking-wide uppercase mb-2">
+    <section id="outcomes" className="py-24 bg-gray-50 dark:bg-slate-950">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+
+        {/* section heading */}
+        <div className="text-center mb-16">
+          <p className="text-primary dark:text-primary-light font-semibold text-sm tracking-widest uppercase mb-3">
             What Your Child Will Learn
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900" style={{ fontFamily: 'Poppins' }}>
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Poppins' }}>
             Learning Outcomes
           </h2>
-          <div className="w-16 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-4" />
+          <div className="w-12 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-5" />
         </div>
 
         {/* outcome cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {outcomes.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-2xl p-6 border border-gray-100 hover:border-primary/20 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 group"
+              className="group bg-white dark:bg-slate-800 rounded-2xl p-7 border border-gray-100 dark:border-slate-700 hover:border-primary/20 dark:hover:border-primary/30 hover:shadow-xl hover:shadow-gray-100/50 dark:hover:shadow-black/20 transition-all duration-300"
             >
               <div className="flex items-start gap-4">
-                <div className="shrink-0 mt-1">
-                  <HiOutlineCheckCircle className="w-6 h-6 text-primary group-hover:scale-110 transition-transform duration-300" />
+                <div className="shrink-0 mt-0.5 w-8 h-8 rounded-lg bg-primary/10 dark:bg-primary/15 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <HiOutlineCheckCircle className="w-[18px] h-[18px] text-primary dark:text-primary-light" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2" style={{ fontFamily: 'Poppins' }}>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2 text-[15px]" style={{ fontFamily: 'Poppins' }}>
                     {item.title}
                   </h3>
-                  <p className="text-sm text-muted leading-relaxed">{item.desc}</p>
+                  <p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
               </div>
             </div>
           ))}
         </div>
+
       </div>
     </section>
   )
