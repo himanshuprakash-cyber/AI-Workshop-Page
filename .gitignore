@@ -2,6 +2,7 @@ node_modules
 dist
 .env
 *.local
+*.log
 .DS_Store
 
 # build output

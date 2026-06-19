@@ -3,88 +3,77 @@ import { HiChevronDown } from 'react-icons/hi2'
 
 const faqs = [
   {
-    q: 'Do kids need any prior coding experience to join?',
-    a: 'Not at all! This workshop is designed for complete beginners. We start from scratch and build up gradually. Your child just needs curiosity and a willingness to learn new things.',
+    question: 'Does my child need previous coding experience?',
+    answer:
+      'No. The workshop is beginner-friendly and starts with simple logic before moving into AI ideas, robotics behavior, and project work.',
   },
   {
-    q: 'What tools or software will my child need?',
-    a: "Just a laptop or desktop with a stable internet connection. Everything runs in the browser — no software installation needed. We'll share detailed setup instructions before the first session.",
+    question: 'What device is required for the online workshop?',
+    answer:
+      'A laptop or desktop with a stable internet connection is recommended. We use browser-friendly tools and share setup instructions before the first class.',
   },
   {
-    q: 'How are the online classes conducted?',
-    a: 'Live on Zoom with small batches of 12-15 kids. Every session is interactive — students code along with the instructor, work on activities, and get their questions answered in real time.',
+    question: 'How many students are in one batch?',
+    answer:
+      'Batches are kept small so children can ask questions, share their screens when needed, and get individual attention from the instructor.',
   },
   {
-    q: 'Will my child receive a certificate after the workshop?',
-    a: 'Yes! Every child who completes all sessions and presents their capstone project receives a digital certificate of completion that can be shared on their portfolio.',
-  },
-  {
-    q: 'What is the refund policy if we need to cancel?',
-    a: 'Full refund if you cancel at least 5 days before the start date. After the workshop begins, we offer credit toward a future batch instead of a cash refund.',
+    question: 'Will students receive a certificate?',
+    answer:
+      'Yes. Students who complete the workshop and submit the final capstone project receive a digital certificate of completion.',
   },
 ]
 
 export default function FAQ() {
-  const [activeIdx, setActiveIdx] = useState<number | null>(null)
+  const [activeIndex, setActiveIndex] = useState<number | null>(0)
 
   return (
-    <section id="faq" className="py-28 bg-white dark:bg-gray-900">
-      <div className="max-w-3xl mx-auto px-6 lg:px-10">
-
-        {/* heading */}
-        <div className="text-center mb-14">
-          <p className="text-primary dark:text-primary-light font-bold text-xs tracking-[0.2em] uppercase mb-4">
-            Got Questions?
-          </p>
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white">
-            Frequently Asked Questions
+    <section id="faq" className="bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-sm font-black uppercase text-primary">FAQ</p>
+          <h2 className="mt-3 text-3xl font-black text-ink sm:text-4xl">
+            Questions parents usually ask
           </h2>
-          <div className="w-14 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-5" />
+          <div className="section-title-bar mx-auto mt-5" />
         </div>
 
-        {/* questions */}
-        <div className="space-y-5">
-          {faqs.map((faq, i) => {
-            const isOpen = activeIdx === i
+        <div className="mt-11 space-y-4">
+          {faqs.map((faq, index) => {
+            const isOpen = activeIndex === index
+            const panelId = `faq-panel-${index}`
+
             return (
-              <div
-                key={i}
-                className={`rounded-2xl border-2 transition-all duration-200 ${
-                  isOpen
-                    ? 'border-primary/25 dark:border-primary/30 bg-primary/[0.02] dark:bg-primary/5'
-                    : 'border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800/50'
+              <article
+                key={faq.question}
+                className={`rounded-lg border-2 bg-[#fffdf7] transition ${
+                  isOpen ? 'border-primary shadow-[0_7px_0_#e7ddff]' : 'border-[#efe7dc]'
                 }`}
               >
                 <button
-                  onClick={() => setActiveIdx(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between px-8 py-6 gap-6 text-left"
+                  type="button"
+                  onClick={() => setActiveIndex(isOpen ? null : index)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-7"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
                 >
-                  <span className="text-[15px] font-semibold text-gray-900 dark:text-white leading-relaxed">
-                    {faq.q}
-                  </span>
-                  <span className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center transition-all duration-300 ${
-                    isOpen
-                      ? 'bg-primary/10 dark:bg-primary/15 rotate-180'
-                      : 'bg-gray-100 dark:bg-gray-700'
-                  }`}>
-                    <HiChevronDown size={16} className={`${isOpen ? 'text-primary dark:text-primary-light' : 'text-gray-400 dark:text-gray-500'}`} />
+                  <span className="text-lg font-black text-ink">{faq.question}</span>
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-primary transition ${isOpen ? 'rotate-180' : ''}`}>
+                    <HiChevronDown size={19} aria-hidden="true" />
                   </span>
                 </button>
 
-                <div className={`faq-body ${isOpen ? 'expanded' : ''}`}>
+                <div id={panelId} className={`faq-body ${isOpen ? 'expanded' : ''}`}>
                   <div>
-                    <div className="px-8 pb-7">
-                      <p className="text-sm text-gray-500 dark:text-gray-400 leading-[1.8] text-center">
-                        {faq.a}
-                      </p>
-                    </div>
+                    <p className="px-5 pb-5 font-semibold text-slate-600 sm:px-7">
+                      {faq.answer}
+                    </p>
                   </div>
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>
-
       </div>
     </section>
   )

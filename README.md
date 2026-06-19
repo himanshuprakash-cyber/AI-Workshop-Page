@@ -1,108 +1,97 @@
-# AI & Robotics Summer Workshop – Landing Page
+# AI & Robotics Summer Workshop
 
-A responsive workshop landing page built for Kidrove, featuring an enrolment form with backend API integration.
+A responsive Kidrove-inspired workshop page built with React, TypeScript, Tailwind CSS, and Express.
+
+## Features
+
+- Kidrove-style playful layout with colorful branding, workshop cards, and a robotics visual
+- Hero section with title, short description, and Enroll Now button
+- Workshop details for age group, duration, mode, fee, and start date
+- Six learning outcomes
+- FAQ accordion with four parent-focused questions
+- Registration form with Name, Email, and Phone Number fields
+- Client-side validation, loading state, success state, and error state
+- Express API endpoint: `POST /api/enquiry`
+- Optional MongoDB persistence through `MONGO_URI`
 
 ## Tech Stack
 
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4
-- **Backend**: Express.js, TypeScript, Mongoose (optional MongoDB)
-- **Icons**: react-icons
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS v4
+- Backend: Express.js, TypeScript, Mongoose
+- Icons: react-icons
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ installed
-
-### Install & Run
+## Run Locally
 
 ```bash
-# frontend
 npm install
 npm run dev
+```
 
-# backend (separate terminal)
+In a second terminal:
+
+```bash
 cd server
 npm install
 npm run dev
 ```
 
-Frontend runs on `http://localhost:5173` and the API on `http://localhost:5000`.
+The frontend runs at `http://localhost:5173` and the API runs at `http://localhost:5000`. Vite proxies `/api` requests to the backend during development.
 
-Vite proxies `/api` requests to the backend automatically during development.
-
-### MongoDB (optional)
-
-To persist form submissions, set `MONGO_URI` before starting the server:
+You can also run the server from the project root:
 
 ```bash
-MONGO_URI=mongodb://localhost:27017/kidrove-workshop npm run dev
+npm run server:dev
 ```
 
-## Project Structure
+## Optional MongoDB
 
-```
-├── src/
-│   ├── components/
-│   │   ├── Navbar.tsx
-│   │   ├── Hero.tsx
-│   │   ├── WorkshopDetails.tsx
-│   │   ├── LearningOutcomes.tsx
-│   │   ├── FAQ.tsx
-│   │   ├── RegistrationForm.tsx
-│   │   └── Footer.tsx
-│   ├── App.tsx
-│   ├── main.tsx
-│   └── index.css
-├── server/
-│   └── src/
-│       ├── index.ts
-│       ├── routes/enquiry.ts
-│       └── middleware/validate.ts
-├── index.html
-├── vite.config.ts
-└── tsconfig.json
+Set `MONGO_URI` before starting the server if you want to persist enquiries:
+
+```bash
+MONGO_URI=mongodb://localhost:27017/kidrove-workshop npm run server:dev
 ```
 
-## API Endpoint
+## API
 
-### POST `/api/enquiry`
+### `POST /api/enquiry`
 
-| Field | Type   | Required |
-|-------|--------|----------|
-| name  | string | yes      |
-| email | string | yes      |
-| phone | string | yes      |
+Required JSON fields:
 
-**Success (200)**
+| Field | Type |
+| --- | --- |
+| `name` | string |
+| `email` | string |
+| `phone` | string |
+
+Success response:
+
 ```json
 {
   "success": true,
   "message": "Enquiry submitted successfully",
-  "data": { "name": "...", "email": "...", "phone": "...", "submittedAt": "..." }
+  "data": {
+    "name": "Parent Name",
+    "email": "parent@example.com",
+    "phone": "9876543210",
+    "submittedAt": "2026-07-15T00:00:00.000Z"
+  }
 }
 ```
 
-**Validation Error (400)**
+Validation error:
+
 ```json
 {
   "success": false,
-  "errors": ["Name is required", "Invalid email format"]
+  "errors": ["Name is required"]
 }
 ```
 
-## Features
+## Submission
 
-- Sticky navigation with mobile hamburger menu
-- Animated hero section with gradient text and floating blobs
-- Workshop details cards with hover effects
-- Learning outcomes grid
-- Accordion FAQ section
-- Registration form with client-side + server-side validation
-- Loading spinner during form submission
-- Success state with confirmation
-- Fully responsive across devices
+- GitHub Repository Link: add your repository URL
+- Live Demo Link: add your deployed Vercel/Netlify URL
 
 ## Approach Note
 
-I started by studying the Kidrove website to understand their design language — clean layouts, approachable colors, and sections that guide parents through the information naturally. I chose Vite with React and TypeScript for a fast dev experience and type safety. Tailwind CSS v4 handles the styling with a custom theme that matches the purple-indigo palette seen on similar ed-tech platforms. The backend is a straightforward Express setup with validation middleware separated into its own file for cleanliness. MongoDB integration is optional so the app works out of the box without any database config. If I had more time, I'd add unit tests for the API, integrate email notifications on enquiry submission, add an admin dashboard to view submissions, and implement proper SEO with react-helmet.
+I built the page as a compact React and TypeScript landing page with separate components for navigation, hero, workshop details, outcomes, FAQs, registration, and footer. The design takes cues from Kidrove through bright child-friendly colors, rounded controls, a multicolor wordmark treatment, rolling-hill scenery, and a friendly robotics illustration. Tailwind CSS keeps the layout responsive across mobile and desktop while keeping styles readable inside each component. The form validates required fields on the client and submits to a simple Express endpoint that validates again before returning a success response. MongoDB is optional so the project works immediately, but can persist enquiries when `MONGO_URI` is provided. With more time, I would add automated tests, email notifications, an admin enquiry dashboard, and deployment configuration.

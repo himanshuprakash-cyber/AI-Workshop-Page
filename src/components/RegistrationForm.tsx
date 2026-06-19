@@ -1,233 +1,247 @@
 import { useState, type FormEvent } from 'react'
-import { HiOutlineCheckCircle } from 'react-icons/hi2'
+import {
+  HiOutlineArrowRight,
+  HiOutlineCheckCircle,
+  HiOutlineEnvelope,
+  HiOutlinePhone,
+  HiOutlineUser,
+} from 'react-icons/hi2'
 
-interface FormData { name: string; email: string; phone: string }
-interface FormErrors { name?: string; email?: string; phone?: string }
+interface FormData {
+  name: string
+  email: string
+  phone: string
+}
+
+interface FormErrors {
+  name?: string
+  email?: string
+  phone?: string
+}
+
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
 const perks = [
-  'Small batch sizes — max 15 students per batch',
-  'Certificate of completion for every student',
-  'Doubt-clearing sessions after each class',
-  'Session recordings shared for revision',
+  'Live instructor-led online classes',
+  'Beginner-friendly robotics and AI projects',
+  'Small batches with guided practice',
+  'Digital certificate after project submission',
 ]
 
 export default function RegistrationForm() {
   const [form, setForm] = useState<FormData>({ name: '', email: '', phone: '' })
   const [errors, setErrors] = useState<FormErrors>({})
   const [status, setStatus] = useState<Status>('idle')
-  const [msg, setMsg] = useState('')
+  const [message, setMessage] = useState('')
 
-  const validate = (): boolean => {
-    const e: FormErrors = {}
-    if (!form.name.trim()) e.name = 'Name is required'
-    if (!form.email.trim()) e.email = 'Email is required'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email'
-    if (!form.phone.trim()) e.phone = 'Phone is required'
-    else if (!/^\d{10,}$/.test(form.phone.replace(/[\s\-+()]/g, ''))) e.phone = 'Min 10 digits required'
-    setErrors(e)
-    return Object.keys(e).length === 0
+  const validate = () => {
+    const nextErrors: FormErrors = {}
+
+    if (!form.name.trim()) {
+      nextErrors.name = 'Name is required'
+    }
+
+    if (!form.email.trim()) {
+      nextErrors.email = 'Email is required'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      nextErrors.email = 'Enter a valid email address'
+    }
+
+    const digits = form.phone.replace(/\D/g, '')
+    if (!form.phone.trim()) {
+      nextErrors.phone = 'Phone number is required'
+    } else if (digits.length < 10) {
+      nextErrors.phone = 'Enter at least 10 digits'
+    }
+
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
   }
 
-  const set = (key: keyof FormData, val: string) => {
-    setForm(p => ({ ...p, [key]: val }))
-    if (errors[key]) setErrors(p => ({ ...p, [key]: undefined }))
+  const updateField = (field: keyof FormData, value: string) => {
+    setForm((current) => ({ ...current, [field]: value }))
+    if (errors[field]) {
+      setErrors((current) => ({ ...current, [field]: undefined }))
+    }
   }
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
+  const submitForm = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (!validate()) return
-    setStatus('loading'); setMsg('')
+
+    setStatus('loading')
+    setMessage('')
+
     try {
-      const r = await fetch('/api/enquiry', {
+      const response = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+        }),
       })
-      const d = await r.json()
-      if (r.ok) {
-        setStatus('success')
-        setMsg(d.message || 'Submitted successfully!')
-        setForm({ name: '', email: '', phone: '' })
-      } else {
+      const payload = await response.json()
+
+      if (!response.ok) {
         setStatus('error')
-        setMsg(d.errors?.join(', ') || d.message || 'Something went wrong')
+        setMessage(payload.errors?.join(', ') || payload.message || 'Please check the form and try again.')
+        return
       }
+
+      setStatus('success')
+      setMessage(payload.message || 'Registration enquiry submitted successfully.')
+      setForm({ name: '', email: '', phone: '' })
     } catch {
       setStatus('error')
-      setMsg('Could not reach the server. Try again later.')
+      setMessage('Could not reach the server. Please make sure the Express API is running.')
     }
   }
 
   const inputClass = (field: keyof FormData) =>
-    `form-input w-full px-5 py-4 rounded-2xl border-2 text-sm bg-gray-50 dark:bg-gray-700/40 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 ${
-      errors[field] ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-gray-700'
+    `form-input w-full rounded-lg border-2 bg-white px-4 py-3.5 font-semibold text-ink placeholder:text-slate-400 ${
+      errors[field] ? 'border-red-400' : 'border-[#e8dfd2]'
     }`
 
   return (
-    <section id="register" className="py-32 bg-gray-50 dark:bg-gray-950">
-      <div className="max-w-6xl mx-auto px-6 lg:px-10">
+    <section id="register" className="bg-[#f2fbff] py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[0.85fr_1fr] lg:items-start">
+          <div className="rounded-lg border-2 border-[#19213d] bg-white p-6 shadow-[0_8px_0_#bfe7ff] sm:p-8">
+            <p className="text-sm font-black uppercase text-[#1e9bf0]">Registration Form</p>
+            <h2 className="mt-3 text-3xl font-black text-ink sm:text-4xl">
+              Enroll for the AI & Robotics Summer Workshop
+            </h2>
+            <p className="mt-4 font-semibold text-slate-600">
+              Submit the enquiry form and the workshop team will contact you with batch timing and payment details.
+            </p>
 
-        {/* heading */}
-        <div className="text-center mb-20">
-          <p className="text-primary dark:text-primary-light font-bold text-xs tracking-[0.2em] uppercase mb-4">
-            Join the Workshop
-          </p>
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white mb-5">
-            Register Your Child Today
-          </h2>
-          <div className="w-14 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mb-6" />
-          <p className="text-gray-500 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
-            Fill in the form and our team will reach out within 24 hours with batch details and payment info.
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-20 items-start">
-
-          {/* left — perks */}
-          <div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-8">
-              Why parents choose us
-            </h3>
-
-            <div className="space-y-5">
-              {perks.map((text, i) => (
-                <div
-                  key={i}
-                  className="flex items-start gap-5 p-6 rounded-2xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center shrink-0">
-                    <HiOutlineCheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                  </div>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-2">
-                    {text}
-                  </p>
+            <div className="mt-8 space-y-4">
+              {perks.map((perk) => (
+                <div key={perk} className="flex items-start gap-3 rounded-lg bg-[#fff8e8] p-4">
+                  <HiOutlineCheckCircle className="mt-0.5 shrink-0 text-[#72bf44]" size={22} aria-hidden="true" />
+                  <p className="font-bold text-slate-700">{perk}</p>
                 </div>
               ))}
             </div>
 
-            {/* trust */}
-            <div className="mt-8 p-7 rounded-2xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center gap-5">
-                <span className="text-4xl">👨‍👩‍👧‍👦</span>
-                <div>
-                  <p className="font-bold text-gray-900 dark:text-white">500+ parents trust us</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">Rated 4.8 / 5 across India</p>
-                </div>
-              </div>
+            <div className="mt-8 rounded-lg bg-primary p-5 text-white">
+              <p className="text-sm font-black uppercase">Workshop Fee</p>
+              <p className="mt-1 text-4xl font-black">₹2,999</p>
+              <p className="mt-1 font-bold text-white/85">4 weeks, online mode, ages 8-14 years</p>
             </div>
           </div>
 
-          {/* right — form */}
-          <div className="bg-white dark:bg-gray-800/80 rounded-3xl shadow-2xl shadow-gray-200/60 dark:shadow-black/30 border border-gray-100 dark:border-gray-800 p-10 sm:p-12">
-
+          <div className="rounded-lg border border-[#d8ecf7] bg-white p-6 shadow-xl shadow-[#8edcff]/20 sm:p-8">
             {status === 'success' ? (
-              <div className="text-center py-14">
-                <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center mx-auto mb-7">
-                  <HiOutlineCheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
+              <div className="py-12 text-center">
+                <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#e9f8f1] text-[#21a77b]">
+                  <HiOutlineCheckCircle size={34} aria-hidden="true" />
                 </div>
-                <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-3">
-                  You're All Set!
-                </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">{msg}</p>
+                <h3 className="mt-6 text-2xl font-black text-ink">Enquiry Submitted</h3>
+                <p className="mx-auto mt-3 max-w-md font-semibold text-slate-600">{message}</p>
                 <button
+                  type="button"
                   onClick={() => setStatus('idle')}
-                  className="text-primary dark:text-primary-light font-semibold text-sm hover:underline"
+                  className="mt-7 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-black text-white"
                 >
-                  Register another child →
+                  Register another child
+                  <HiOutlineArrowRight aria-hidden="true" />
                 </button>
               </div>
             ) : (
-              <form onSubmit={submit} noValidate>
-                <div className="text-center mb-10">
-                  <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white">
-                    Enquiry Form
-                  </h3>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 tracking-wide">
-                    All fields are required
-                  </p>
-                </div>
+              <form onSubmit={submitForm} noValidate>
+                <div className="grid gap-6">
+                  <div>
+                    <label htmlFor="name" className="mb-2 flex items-center gap-2 text-sm font-black text-ink">
+                      <HiOutlineUser aria-hidden="true" />
+                      Name
+                    </label>
+                    <input
+                      id="name"
+                      name="name"
+                      type="text"
+                      value={form.name}
+                      onChange={(event) => updateField('name', event.target.value)}
+                      className={inputClass('name')}
+                      placeholder="Parent or child name"
+                      aria-invalid={Boolean(errors.name)}
+                      required
+                    />
+                    {errors.name && <p className="mt-2 text-sm font-bold text-red-600">{errors.name}</p>}
+                  </div>
 
-                {/* name */}
-                <div className="mb-7">
-                  <label htmlFor="f-name" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
-                    Full Name
-                  </label>
-                  <input
-                    id="f-name"
-                    type="text"
-                    placeholder="e.g. Aarav Sharma"
-                    value={form.name}
-                    onChange={(e) => set('name', e.target.value)}
-                    className={inputClass('name')}
-                  />
-                  {errors.name && <p className="text-xs text-red-500 mt-2 ml-1">{errors.name}</p>}
-                </div>
+                  <div>
+                    <label htmlFor="email" className="mb-2 flex items-center gap-2 text-sm font-black text-ink">
+                      <HiOutlineEnvelope aria-hidden="true" />
+                      Email
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(event) => updateField('email', event.target.value)}
+                      className={inputClass('email')}
+                      placeholder="parent@example.com"
+                      aria-invalid={Boolean(errors.email)}
+                      required
+                    />
+                    {errors.email && <p className="mt-2 text-sm font-bold text-red-600">{errors.email}</p>}
+                  </div>
 
-                {/* email */}
-                <div className="mb-7">
-                  <label htmlFor="f-email" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
-                    Email Address
-                  </label>
-                  <input
-                    id="f-email"
-                    type="email"
-                    placeholder="parent@example.com"
-                    value={form.email}
-                    onChange={(e) => set('email', e.target.value)}
-                    className={inputClass('email')}
-                  />
-                  {errors.email && <p className="text-xs text-red-500 mt-2 ml-1">{errors.email}</p>}
-                </div>
-
-                {/* phone */}
-                <div className="mb-10">
-                  <label htmlFor="f-phone" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
-                    Phone Number
-                  </label>
-                  <input
-                    id="f-phone"
-                    type="tel"
-                    placeholder="9876543210"
-                    value={form.phone}
-                    onChange={(e) => set('phone', e.target.value)}
-                    className={inputClass('phone')}
-                  />
-                  {errors.phone && <p className="text-xs text-red-500 mt-2 ml-1">{errors.phone}</p>}
+                  <div>
+                    <label htmlFor="phone" className="mb-2 flex items-center gap-2 text-sm font-black text-ink">
+                      <HiOutlinePhone aria-hidden="true" />
+                      Phone Number
+                    </label>
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      value={form.phone}
+                      onChange={(event) => updateField('phone', event.target.value)}
+                      className={inputClass('phone')}
+                      placeholder="9876543210"
+                      aria-invalid={Boolean(errors.phone)}
+                      required
+                    />
+                    {errors.phone && <p className="mt-2 text-sm font-bold text-red-600">{errors.phone}</p>}
+                  </div>
                 </div>
 
                 {status === 'error' && (
-                  <div className="bg-red-50 dark:bg-red-500/8 text-red-600 dark:text-red-400 text-sm px-5 py-4 rounded-2xl mb-7 border border-red-200 dark:border-red-500/15">
-                    {msg}
+                  <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 font-bold text-red-700">
+                    {message}
                   </div>
                 )}
 
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="w-full py-4.5 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-base tracking-wide transition-all duration-200 hover:shadow-xl hover:shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5"
+                  className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-4 text-base font-black text-white shadow-[0_8px_0_#5b21c9] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {status === 'loading' ? (
                     <>
-                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      Submitting...
+                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                      Submitting
                     </>
                   ) : (
-                    'Submit Enquiry'
+                    <>
+                      Submit Enquiry
+                      <HiOutlineArrowRight aria-hidden="true" />
+                    </>
                   )}
                 </button>
 
-                <p className="text-[11px] text-center text-gray-400 dark:text-gray-500 mt-6">
-                  By submitting, you agree to be contacted regarding the workshop.
+                <p className="mt-5 text-center text-sm font-semibold text-slate-500">
+                  All fields are required. We use these details only to respond to your workshop enquiry.
                 </p>
               </form>
             )}
           </div>
         </div>
-
       </div>
     </section>
   )

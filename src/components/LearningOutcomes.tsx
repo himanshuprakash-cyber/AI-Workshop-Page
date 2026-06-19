@@ -1,68 +1,89 @@
-import { HiOutlineCheckCircle } from 'react-icons/hi2'
+import {
+  HiOutlineBeaker,
+  HiOutlineBolt,
+  HiOutlineCheckCircle,
+  HiOutlineCodeBracket,
+  HiOutlineCpuChip,
+  HiOutlinePresentationChartLine,
+} from 'react-icons/hi2'
+import type { ComponentType } from 'react'
 
-const outcomes = [
+interface Outcome {
+  Icon: ComponentType<{ size?: number; className?: string }>
+  title: string
+  description: string
+  color: string
+  bg: string
+}
+
+const outcomes: Outcome[] = [
   {
-    title: 'Introduction to AI Concepts',
-    desc: 'Understand what AI is, how machines learn, and where artificial intelligence shows up in everyday life.',
+    Icon: HiOutlineCpuChip,
+    title: 'Understand AI Basics',
+    description: 'Learn how machines recognize patterns, make predictions, and solve everyday problems.',
+    color: 'text-[#7f3cff]',
+    bg: 'bg-[#f1e9ff]',
   },
   {
-    title: 'Hands-on Robot Building',
-    desc: 'Design and program robots using virtual simulators that respond to commands and their environment.',
+    Icon: HiOutlineBeaker,
+    title: 'Build Robotics Logic',
+    description: 'Create robot behaviors with sensors, movement rules, and simple automation challenges.',
+    color: 'text-[#21a77b]',
+    bg: 'bg-[#e9f8f1]',
   },
   {
-    title: 'Block-Based & Python Coding',
-    desc: 'Start with Scratch, progress to Python. Learn loops, conditionals, and real programming logic.',
+    Icon: HiOutlineCodeBracket,
+    title: 'Practice Coding Skills',
+    description: 'Use visual coding and beginner Python concepts like loops, conditions, variables, and events.',
+    color: 'text-[#1e9bf0]',
+    bg: 'bg-[#e7f6ff]',
   },
   {
-    title: 'Problem Solving & Critical Thinking',
-    desc: 'Build computational thinking skills through challenges and mini-projects that apply across subjects.',
+    Icon: HiOutlineBolt,
+    title: 'Solve Creative Challenges',
+    description: 'Apply computational thinking through games, simulations, debugging tasks, and mini projects.',
+    color: 'text-[#c07900]',
+    bg: 'bg-[#fff2c7]',
   },
   {
-    title: 'Build a Final Capstone Project',
-    desc: 'Create an AI-powered project to showcase — a tangible result your child can be proud of.',
+    Icon: HiOutlinePresentationChartLine,
+    title: 'Present a Capstone Project',
+    description: 'Finish with a showcase project that combines AI ideas, robotics logic, and storytelling.',
+    color: 'text-[#e63a77]',
+    bg: 'bg-[#ffe8f0]',
   },
   {
-    title: 'Teamwork & Presentation Skills',
-    desc: 'Collaborate in groups and present work to build confidence and communication skills early.',
+    Icon: HiOutlineCheckCircle,
+    title: 'Build Confidence Online',
+    description: 'Collaborate in small batches, ask questions live, and explain technical ideas clearly.',
+    color: 'text-[#72bf44]',
+    bg: 'bg-[#edf8e8]',
   },
 ]
 
 export default function LearningOutcomes() {
   return (
-    <section id="outcomes" className="py-28 bg-gray-50 dark:bg-gray-950">
-      <div className="max-w-6xl mx-auto px-6 lg:px-10">
-
-        {/* heading */}
-        <div className="text-center mb-14">
-          <p className="text-primary dark:text-primary-light font-bold text-xs tracking-[0.2em] uppercase mb-4">
-            What Your Child Will Learn
-          </p>
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white">
-            Learning Outcomes
+    <section id="outcomes" className="bg-[#f7fbec] py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-sm font-black uppercase text-[#4c8f27]">Learning Outcomes</p>
+          <h2 className="mt-3 text-3xl font-black text-ink sm:text-4xl">
+            Skills children will take away
           </h2>
-          <div className="w-14 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-5" />
+          <div className="section-title-bar mx-auto mt-5" />
         </div>
 
-        {/* cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {outcomes.map((o, i) => (
-            <div
-              key={i}
-              className="group bg-white dark:bg-gray-800/60 rounded-2xl p-8 border border-gray-100 dark:border-gray-800 hover:border-primary/15 dark:hover:border-primary/20 hover:shadow-xl transition-all duration-300"
-            >
-              <div className="w-11 h-11 rounded-xl bg-primary/8 dark:bg-primary/12 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
-                <HiOutlineCheckCircle className="w-5 h-5 text-primary dark:text-primary-light" />
+        <div className="mt-11 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {outcomes.map(({ Icon, title, description, color, bg }) => (
+            <article key={title} className="rounded-lg border border-[#dfedcd] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <div className={`mb-5 grid h-12 w-12 place-items-center rounded-lg ${bg}`}>
+                <Icon size={24} className={color} aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white mb-3">
-                {o.title}
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                {o.desc}
-              </p>
-            </div>
+              <h3 className="text-xl font-black text-ink">{title}</h3>
+              <p className="mt-3 font-semibold text-slate-600">{description}</p>
+            </article>
           ))}
         </div>
-
       </div>
     </section>
   )

@@ -2,49 +2,58 @@ import { Router, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { validateEnquiry } from '../middleware/validate';
 
+interface EnquiryDocument {
+  name: string;
+  email: string;
+  phone: string;
+  submittedAt: Date;
+}
+
 const router = Router();
 
-// only define schema if mongo is available
-let EnquiryModel: mongoose.Model<any> | null = null;
+const enquirySchema = new mongoose.Schema<EnquiryDocument>({
+  name: { type: String, required: true },
+  email: { type: String, required: true },
+  phone: { type: String, required: true },
+  submittedAt: { type: Date, default: Date.now },
+});
 
-if (mongoose.connection.readyState === 1 || mongoose.connection.readyState === 2) {
-  const enquirySchema = new mongoose.Schema({
-    name: String,
-    email: String,
-    phone: String,
-    submittedAt: { type: Date, default: Date.now },
-  });
-  EnquiryModel = mongoose.model('Enquiry', enquirySchema);
+let EnquiryModel: mongoose.Model<EnquiryDocument> | null = null;
+
+function getEnquiryModel() {
+  if (!EnquiryModel) {
+    const existingModel = mongoose.models.Enquiry as mongoose.Model<EnquiryDocument> | undefined;
+    EnquiryModel = existingModel ?? mongoose.model<EnquiryDocument>('Enquiry', enquirySchema);
+  }
+
+  return EnquiryModel;
 }
 
 export function initEnquiryModel() {
-  if (!EnquiryModel) {
-    const enquirySchema = new mongoose.Schema({
-      name: String,
-      email: String,
-      phone: String,
-      submittedAt: { type: Date, default: Date.now },
-    });
-    EnquiryModel = mongoose.model('Enquiry', enquirySchema);
-  }
+  getEnquiryModel();
 }
 
 router.post('/', validateEnquiry, async (req: Request, res: Response) => {
-  const { name, email, phone } = req.body;
-  const submittedAt = new Date().toISOString();
+  const { name, email, phone } = req.body as Pick<EnquiryDocument, 'name' | 'email' | 'phone'>;
+  const submittedAt = new Date();
 
   try {
-    if (EnquiryModel && mongoose.connection.readyState === 1) {
-      await EnquiryModel.create({ name, email, phone, submittedAt });
+    if (mongoose.connection.readyState === 1) {
+      await getEnquiryModel().create({ name, email, phone, submittedAt });
     }
 
-    res.json({
+    res.status(201).json({
       success: true,
       message: 'Enquiry submitted successfully',
-      data: { name, email, phone, submittedAt },
+      data: {
+        name,
+        email,
+        phone,
+        submittedAt: submittedAt.toISOString(),
+      },
     });
-  } catch (err) {
-    console.error('Failed to save enquiry:', err);
+  } catch (error) {
+    console.error('Failed to save enquiry:', error);
     res.status(500).json({ success: false, message: 'Internal server error' });
   }
 });

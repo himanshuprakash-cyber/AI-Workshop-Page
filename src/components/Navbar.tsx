@@ -1,109 +1,102 @@
 import { useState } from 'react'
-import { HiOutlineBars3, HiOutlineXMark } from 'react-icons/hi2'
-import { HiOutlineSun, HiOutlineMoon } from 'react-icons/hi2'
-import { useTheme } from '../context/ThemeContext'
+import { HiOutlineBars3, HiOutlineSparkles, HiOutlineXMark } from 'react-icons/hi2'
 
 const links = [
-  { text: 'Workshop', href: '#details' },
+  { text: 'Details', href: '#details' },
   { text: 'Outcomes', href: '#outcomes' },
   { text: 'FAQs', href: '#faq' },
   { text: 'Register', href: '#register' },
 ]
 
+function KidroveLogo() {
+  return (
+    <a href="#" className="flex items-center gap-3 shrink-0" aria-label="Kidrove workshop home">
+      <span className="relative grid h-11 w-11 place-items-center rounded-full bg-[#ffc43d] shadow-[0_8px_0_#f4a51c]">
+        <span className="absolute -top-1.5 h-3 w-3 rounded-full bg-[#72bf44]" />
+        <span className="font-black text-[#19213d]">K</span>
+      </span>
+      <span className="kidrove-word text-xl font-black" style={{ fontFamily: 'Poppins' }}>
+        {'Kidrove'.split('').map((letter, index) => (
+          <span key={`${letter}-${index}`}>{letter}</span>
+        ))}
+      </span>
+    </a>
+  )
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState(false)
-  const { theme, toggleTheme } = useTheme()
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-800/50">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
-        <div className="flex items-center justify-between h-20">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#efe7dc] bg-white/95 backdrop-blur">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-[74px] items-center justify-between">
+          <KidroveLogo />
 
-          {/* logo */}
-          <a href="#" className="flex items-center gap-3 shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center shadow-lg shadow-primary/20">
-              <span className="text-white font-extrabold text-base">K</span>
-            </div>
-            <span className="font-extrabold text-xl text-gray-900 dark:text-white" style={{ fontFamily: 'Poppins' }}>
-              Kidrove
-            </span>
-          </a>
-
-          {/* desktop nav */}
-          <nav className="hidden lg:flex items-center">
-            <div className="flex items-center gap-3">
-              {links.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  className="px-6 py-2.5 rounded-full text-[13px] font-semibold tracking-wide bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-primary/10 hover:text-primary dark:hover:bg-primary/15 dark:hover:text-primary-light transition-all duration-200 whitespace-nowrap"
-                >
-                  {l.text}
-                </a>
-              ))}
-            </div>
-
-            <div className="w-px h-8 bg-gray-200 dark:bg-gray-700 mx-6" />
-
-            <button
-              onClick={toggleTheme}
-              className="w-11 h-11 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <HiOutlineSun size={19} /> : <HiOutlineMoon size={19} />}
-            </button>
-
-            <div className="ml-5">
+          <nav className="hidden items-center gap-2 lg:flex" aria-label="Primary navigation">
+            {links.map((link) => (
               <a
-                href="#register"
-                className="px-7 py-3 rounded-full text-[13px] font-bold tracking-wide bg-primary hover:bg-primary-dark text-white shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-200 whitespace-nowrap"
+                key={link.href}
+                href={link.href}
+                className="rounded-lg px-4 py-2 text-sm font-extrabold text-slate-700 transition hover:bg-[#f5f0ff] hover:text-primary"
               >
-                Enroll Now
+                {link.text}
               </a>
-            </div>
+            ))}
           </nav>
 
-          {/* mobile */}
-          <div className="flex items-center gap-3 lg:hidden">
-            <button
-              onClick={toggleTheme}
-              className="w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400"
-              aria-label="Toggle theme"
+          <div className="hidden items-center gap-3 lg:flex">
+            <a
+              href="https://www.kidrove.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg border border-[#e8dfd2] px-4 py-2 text-sm font-extrabold text-slate-700 transition hover:border-primary hover:text-primary"
             >
-              {theme === 'dark' ? <HiOutlineSun size={18} /> : <HiOutlineMoon size={18} />}
-            </button>
-            <button
-              onClick={() => setOpen(!open)}
-              className="w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
-              aria-label="Menu"
+              Visit Kidrove
+            </a>
+            <a
+              href="#register"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-black text-white shadow-[0_8px_0_#5b21c9] transition hover:-translate-y-0.5"
             >
-              {open ? <HiOutlineXMark size={20} /> : <HiOutlineBars3 size={20} />}
-            </button>
+              <HiOutlineSparkles aria-hidden="true" />
+              Enroll Now
+            </a>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            className="grid h-11 w-11 place-items-center rounded-full border border-[#e8dfd2] bg-white text-slate-700 lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label="Toggle navigation menu"
+          >
+            {open ? <HiOutlineXMark size={22} /> : <HiOutlineBars3 size={22} />}
+          </button>
         </div>
       </div>
 
-      {/* mobile menu */}
-      <div className={`lg:hidden transition-all duration-300 overflow-hidden ${open ? 'max-h-96' : 'max-h-0'}`}>
-        <div className="bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 px-6 py-6 space-y-3">
-          {links.map((l) => (
+      <div id="mobile-menu" className={`lg:hidden ${open ? 'block' : 'hidden'}`}>
+        <nav className="space-y-2 border-t border-[#efe7dc] bg-white px-4 py-4" aria-label="Mobile navigation">
+          {links.map((link) => (
             <a
-              key={l.href}
-              href={l.href}
+              key={link.href}
+              href={link.href}
               onClick={() => setOpen(false)}
-              className="block px-5 py-3 text-sm font-semibold rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-primary/10 hover:text-primary transition-colors"
+              className="block rounded-lg bg-[#fff8e8] px-4 py-3 text-sm font-extrabold text-slate-800"
             >
-              {l.text}
+              {link.text}
             </a>
           ))}
           <a
             href="#register"
             onClick={() => setOpen(false)}
-            className="block text-center px-5 py-3.5 text-sm font-bold rounded-xl bg-primary text-white mt-2"
+            className="flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-white"
           >
+            <HiOutlineSparkles aria-hidden="true" />
             Enroll Now
           </a>
-        </div>
+        </nav>
       </div>
     </header>
   )
