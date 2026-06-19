@@ -4,15 +4,10 @@
 
 @theme {
   --color-primary: #4F46E5;
-  --color-primary-light: #6366F1;
+  --color-primary-light: #818CF8;
   --color-primary-dark: #3730A3;
   --color-accent: #F59E0B;
   --color-accent-light: #FBBF24;
-  --color-surface: #F8FAFC;
-  --color-surface-dark: #0F172A;
-  --color-card: #FFFFFF;
-  --color-card-dark: #1E293B;
-  --color-muted: #64748B;
 }
 
 * {
@@ -27,115 +22,74 @@ html {
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #F8FAFC;
-  color: #1E293B;
-  line-height: 1.6;
+  background-color: #F9FAFB;
+  color: #111827;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .dark body {
-  background-color: #0F172A;
+  background-color: #0B1120;
   color: #E2E8F0;
 }
 
 h1, h2, h3, h4, h5 {
   font-family: 'Poppins', system-ui, sans-serif;
+  line-height: 1.25;
 }
 
-/* form input focus ring */
+/* form focus */
 .form-input {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
 .form-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
   outline: none;
 }
 
-/* faq accordion */
-.faq-answer {
+/* faq grid accordion */
+.faq-body {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s ease;
+  transition: grid-template-rows 0.3s ease;
 }
-
-.faq-answer.open {
+.faq-body.expanded {
   grid-template-rows: 1fr;
 }
-
-.faq-answer > div {
+.faq-body > div {
   overflow: hidden;
 }
 
-/* gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #F59E0B 100%);
+/* gradient heading */
+.text-gradient {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #EC4899 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* hero blob animation */
-@keyframes blob-move {
+/* hero blobs */
+@keyframes float {
   0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(25px, -18px) scale(1.04); }
-  66% { transform: translate(-12px, 12px) scale(0.96); }
+  33% { transform: translate(20px, -15px) scale(1.03); }
+  66% { transform: translate(-10px, 10px) scale(0.97); }
 }
+.hero-blob { animation: float 12s ease-in-out infinite; }
+.hero-blob-2 { animation: float 12s ease-in-out 4s infinite; }
 
-.blob {
-  animation: blob-move 10s ease-in-out infinite;
-}
-
-.blob-delayed {
-  animation: blob-move 10s ease-in-out 3s infinite;
-}
-
-.blob-delayed-2 {
-  animation: blob-move 10s ease-in-out 6s infinite;
-}
-
-/* entrance animation */
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(30px); }
+/* fade in */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-.animate-in {
-  animation: slide-up 0.5s ease-out forwards;
-}
-
-/* CTA pulse */
-@keyframes cta-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
-  70% { box-shadow: 0 0 0 14px rgba(79, 70, 229, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
-}
-
-.cta-glow {
-  animation: cta-pulse 2.5s infinite;
-}
-
-/* number counter placeholder */
-@keyframes count-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.count-animate {
-  animation: count-up 0.4s ease-out forwards;
-}
+.fade-up { animation: fadeUp 0.6s ease-out forwards; }
 
 /* scrollbar */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-.dark ::-webkit-scrollbar-thumb { background: #334155; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 10px; }
+.dark ::-webkit-scrollbar-thumb { background: #374151; }
 
-/* section transition helper */
-section {
-  transition: background-color 0.3s ease;
-}
+section { transition: background-color 0.3s ease; }

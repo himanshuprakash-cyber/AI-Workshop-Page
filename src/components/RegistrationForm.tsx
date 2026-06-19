@@ -1,235 +1,215 @@
 import { useState, type FormEvent } from 'react'
 import { HiOutlineCheckCircle } from 'react-icons/hi2'
 
-interface FormData {
-  name: string
-  email: string
-  phone: string
-}
+interface FormData { name: string; email: string; phone: string }
+interface FormErrors { name?: string; email?: string; phone?: string }
+type Status = 'idle' | 'loading' | 'success' | 'error'
 
-interface FormErrors {
-  name?: string
-  email?: string
-  phone?: string
-}
-
-type SubmitStatus = 'idle' | 'loading' | 'success' | 'error'
-
-const benefits = [
-  'Small batch sizes for personalized attention',
-  'Certificate of completion included',
+const perks = [
+  'Small batch sizes — max 15 students per batch',
+  'Certificate of completion for every student',
   'Doubt-clearing sessions after each class',
-  'Recordings available for missed sessions',
+  'Session recordings shared for revision',
 ]
 
 export default function RegistrationForm() {
-  const [formData, setFormData] = useState<FormData>({ name: '', email: '', phone: '' })
+  const [form, setForm] = useState<FormData>({ name: '', email: '', phone: '' })
   const [errors, setErrors] = useState<FormErrors>({})
-  const [status, setStatus] = useState<SubmitStatus>('idle')
-  const [serverMsg, setServerMsg] = useState('')
+  const [status, setStatus] = useState<Status>('idle')
+  const [msg, setMsg] = useState('')
 
   const validate = (): boolean => {
-    const newErrors: FormErrors = {}
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Please enter your name'
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Enter a valid email address'
-    }
-
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required'
-    } else if (!/^\d{10,}$/.test(formData.phone.replace(/[\s\-+()]/g, ''))) {
-      newErrors.phone = 'Enter a valid phone number (min 10 digits)'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+    const e: FormErrors = {}
+    if (!form.name.trim()) e.name = 'Name is required'
+    if (!form.email.trim()) e.email = 'Email is required'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email'
+    if (!form.phone.trim()) e.phone = 'Phone is required'
+    else if (!/^\d{10,}$/.test(form.phone.replace(/[\s\-+()]/g, ''))) e.phone = 'Min 10 digits required'
+    setErrors(e)
+    return Object.keys(e).length === 0
   }
 
-  const handleChange = (field: keyof FormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }))
-    }
+  const set = (key: keyof FormData, val: string) => {
+    setForm(p => ({ ...p, [key]: val }))
+    if (errors[key]) setErrors(p => ({ ...p, [key]: undefined }))
   }
 
-  const handleSubmit = async (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!validate()) return
-
-    setStatus('loading')
-    setServerMsg('')
-
+    setStatus('loading'); setMsg('')
     try {
-      const res = await fetch('/api/enquiry', {
+      const r = await fetch('/api/enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(form),
       })
-
-      const data = await res.json()
-
-      if (res.ok) {
+      const d = await r.json()
+      if (r.ok) {
         setStatus('success')
-        setServerMsg(data.message || 'Registration successful!')
-        setFormData({ name: '', email: '', phone: '' })
+        setMsg(d.message || 'Submitted successfully!')
+        setForm({ name: '', email: '', phone: '' })
       } else {
         setStatus('error')
-        setServerMsg(data.errors?.join(', ') || data.message || 'Something went wrong')
+        setMsg(d.errors?.join(', ') || d.message || 'Something went wrong')
       }
     } catch {
       setStatus('error')
-      setServerMsg('Could not connect to server. Please try again later.')
+      setMsg('Could not reach the server. Try again later.')
     }
   }
 
-  return (
-    <section id="register" className="py-24 bg-gray-50 dark:bg-slate-950">
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+  const inputClass = (field: keyof FormData) =>
+    `form-input w-full px-5 py-4 rounded-2xl border-2 text-sm bg-gray-50 dark:bg-gray-700/40 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 ${
+      errors[field] ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-gray-700'
+    }`
 
-        {/* section heading */}
-        <div className="text-center mb-16">
-          <p className="text-primary dark:text-primary-light font-semibold text-sm tracking-widest uppercase mb-3">
+  return (
+    <section id="register" className="py-32 bg-gray-50 dark:bg-gray-950">
+      <div className="max-w-6xl mx-auto px-6 lg:px-10">
+
+        {/* heading */}
+        <div className="text-center mb-20">
+          <p className="text-primary dark:text-primary-light font-bold text-xs tracking-[0.2em] uppercase mb-4">
             Join the Workshop
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'Poppins' }}>
+          <h2 className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white mb-5">
             Register Your Child Today
           </h2>
-          <div className="w-12 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mt-5" />
+          <div className="w-14 h-1 bg-gradient-to-r from-primary to-purple-500 rounded-full mx-auto mb-6" />
+          <p className="text-gray-500 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+            Fill in the form and our team will reach out within 24 hours with batch details and payment info.
+          </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-14 items-start">
+        <div className="grid lg:grid-cols-2 gap-20 items-start">
 
-          {/* left - benefits */}
+          {/* left — perks */}
           <div>
-            <p className="text-gray-600 dark:text-slate-400 leading-relaxed mb-8">
-              Fill in the form and our team will reach out within 24 hours
-              with batch details and payment instructions. Early registrations
-              get priority for batch selection.
-            </p>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-8">
+              Why parents choose us
+            </h3>
 
-            <div className="space-y-4">
-              {benefits.map((text, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
-                    <HiOutlineCheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="space-y-5">
+              {perks.map((text, i) => (
+                <div
+                  key={i}
+                  className="flex items-start gap-5 p-6 rounded-2xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center shrink-0">
+                    <HiOutlineCheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <p className="text-sm text-gray-700 dark:text-slate-300">{text}</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-2">
+                    {text}
+                  </p>
                 </div>
               ))}
             </div>
 
-            {/* trust signal */}
-            <div className="mt-10 p-5 rounded-2xl border border-gray-100 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <div className="flex items-center gap-3">
-                <div className="text-3xl">👨‍👩‍👧‍👦</div>
+            {/* trust */}
+            <div className="mt-8 p-7 rounded-2xl bg-white dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800">
+              <div className="flex items-center gap-5">
+                <span className="text-4xl">👨‍👩‍👧‍👦</span>
                 <div>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">500+ parents trust us</p>
-                  <p className="text-xs text-gray-500 dark:text-slate-500">Rated 4.8/5 by parents across India</p>
+                  <p className="font-bold text-gray-900 dark:text-white">500+ parents trust us</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">Rated 4.8 / 5 across India</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* right - form card */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl shadow-gray-200/40 dark:shadow-black/20 border border-gray-100 dark:border-slate-700 p-8">
+          {/* right — form */}
+          <div className="bg-white dark:bg-gray-800/80 rounded-3xl shadow-2xl shadow-gray-200/60 dark:shadow-black/30 border border-gray-100 dark:border-gray-800 p-10 sm:p-12">
+
             {status === 'success' ? (
-              <div className="text-center py-10">
-                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-500/15 flex items-center justify-center mx-auto mb-5">
-                  <HiOutlineCheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+              <div className="text-center py-14">
+                <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center mx-auto mb-7">
+                  <HiOutlineCheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2" style={{ fontFamily: 'Poppins' }}>
+                <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-3">
                   You're All Set!
                 </h3>
-                <p className="text-sm text-gray-600 dark:text-slate-400 mb-6">{serverMsg}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">{msg}</p>
                 <button
                   onClick={() => setStatus('idle')}
-                  className="text-primary dark:text-primary-light font-medium text-sm hover:underline"
+                  className="text-primary dark:text-primary-light font-semibold text-sm hover:underline"
                 >
                   Register another child →
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-7" style={{ fontFamily: 'Poppins' }}>
-                  Enquiry Form
-                </h3>
+              <form onSubmit={submit} noValidate>
+                <div className="text-center mb-10">
+                  <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white">
+                    Enquiry Form
+                  </h3>
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 tracking-wide">
+                    All fields are required
+                  </p>
+                </div>
 
                 {/* name */}
-                <div className="mb-5">
-                  <label htmlFor="reg-name" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
+                <div className="mb-7">
+                  <label htmlFor="f-name" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
                     Full Name
                   </label>
                   <input
-                    id="reg-name"
+                    id="f-name"
                     type="text"
                     placeholder="e.g. Aarav Sharma"
-                    value={formData.name}
-                    onChange={(e) => handleChange('name', e.target.value)}
-                    className={`form-input w-full px-4 py-3 rounded-xl border ${
-                      errors.name ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-slate-600'
-                    } bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500`}
+                    value={form.name}
+                    onChange={(e) => set('name', e.target.value)}
+                    className={inputClass('name')}
                   />
-                  {errors.name && <p className="text-xs text-red-500 mt-1.5">{errors.name}</p>}
+                  {errors.name && <p className="text-xs text-red-500 mt-2 ml-1">{errors.name}</p>}
                 </div>
 
                 {/* email */}
-                <div className="mb-5">
-                  <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
+                <div className="mb-7">
+                  <label htmlFor="f-email" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
                     Email Address
                   </label>
                   <input
-                    id="reg-email"
+                    id="f-email"
                     type="email"
                     placeholder="parent@example.com"
-                    value={formData.email}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                    className={`form-input w-full px-4 py-3 rounded-xl border ${
-                      errors.email ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-slate-600'
-                    } bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500`}
+                    value={form.email}
+                    onChange={(e) => set('email', e.target.value)}
+                    className={inputClass('email')}
                   />
-                  {errors.email && <p className="text-xs text-red-500 mt-1.5">{errors.email}</p>}
+                  {errors.email && <p className="text-xs text-red-500 mt-2 ml-1">{errors.email}</p>}
                 </div>
 
                 {/* phone */}
-                <div className="mb-7">
-                  <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-2">
+                <div className="mb-10">
+                  <label htmlFor="f-phone" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
                     Phone Number
                   </label>
                   <input
-                    id="reg-phone"
+                    id="f-phone"
                     type="tel"
                     placeholder="9876543210"
-                    value={formData.phone}
-                    onChange={(e) => handleChange('phone', e.target.value)}
-                    className={`form-input w-full px-4 py-3 rounded-xl border ${
-                      errors.phone ? 'border-red-400 dark:border-red-500' : 'border-gray-200 dark:border-slate-600'
-                    } bg-gray-50 dark:bg-slate-700/50 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500`}
+                    value={form.phone}
+                    onChange={(e) => set('phone', e.target.value)}
+                    className={inputClass('phone')}
                   />
-                  {errors.phone && <p className="text-xs text-red-500 mt-1.5">{errors.phone}</p>}
+                  {errors.phone && <p className="text-xs text-red-500 mt-2 ml-1">{errors.phone}</p>}
                 </div>
 
-                {/* server error */}
                 {status === 'error' && (
-                  <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl mb-5 border border-red-200 dark:border-red-500/20">
-                    {serverMsg}
+                  <div className="bg-red-50 dark:bg-red-500/8 text-red-600 dark:text-red-400 text-sm px-5 py-4 rounded-2xl mb-7 border border-red-200 dark:border-red-500/15">
+                    {msg}
                   </div>
                 )}
 
-                {/* submit */}
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-3.5 rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-primary/25 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full py-4.5 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-base tracking-wide transition-all duration-200 hover:shadow-xl hover:shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5"
                 >
                   {status === 'loading' ? (
                     <>
-                      <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                       </svg>
@@ -240,14 +220,14 @@ export default function RegistrationForm() {
                   )}
                 </button>
 
-                <p className="text-xs text-center text-gray-500 dark:text-slate-500 mt-4">
+                <p className="text-[11px] text-center text-gray-400 dark:text-gray-500 mt-6">
                   By submitting, you agree to be contacted regarding the workshop.
                 </p>
               </form>
             )}
           </div>
-
         </div>
+
       </div>
     </section>
   )
